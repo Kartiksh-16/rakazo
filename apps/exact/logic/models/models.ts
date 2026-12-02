@@ -214,7 +214,7 @@ function mediaPicks(view: Awaited<ReturnType<typeof readMedia>>): MediaPick[] {
         role,
         title,
         selectedKey: shown ? mediaKey(shown) : "",
-        selectedTitle: shown?.label ?? "",
+        selectedTitle: shown ? withConnectionName(shown.label, shown.connectionLabel) : "",
         options: options.map((option) => ({
           key: mediaKey(option),
           title: withConnectionName(option.label, option.connectionLabel),

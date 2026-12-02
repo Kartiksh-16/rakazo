@@ -2341,7 +2341,7 @@ test "Models list each purpose's models and connections, and a pick saves at onc
   expect text "role-main-0-title" == "Swift"
   expect text "role-main-1-title" == "Deep"
   expect text "connection-k1-title" == "Acme"
-  expect text "media-image-title" == "Paint"
+  expect text "media-image-title" == "Paint (Acme)"
   expect tree missing "media-video"
   answer fetch "https://rakazo.test/rpc/models/setRole" with 200 {"json": {"primary": {"provider": "acme", "modelId": "acme-deep", "credentialId": "k1"}, "backups": []}}
   answer fetch "https://rakazo.test/rpc/models/role" with 200 {"json": {"primary": {"provider": "acme", "modelId": "acme-deep", "credentialId": "k1", "thinkingLevel": "high"}, "backups": []}}
