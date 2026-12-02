@@ -13,6 +13,7 @@ import {
   sanitizeModelConnectionError,
 } from "@rakazo/core/model-connection-error";
 import {
+  compatibleConnectionReady,
   connectionFormFields,
   connectionFormModelId,
   modelConnectRequest,
@@ -142,6 +143,9 @@ function connectFailure(error: unknown, apiKey: string): never {
     );
   throw error;
 }
+
+/** The sign-ins still waiting on their provider, so a cancel stops the wait before it saves. */
+const signIns = new Map<string, AbortController>();
 
 async function finishSignIn(store: Store, loginId: string) {
   const saved = await rpc(store, "models/finishOAuth", { loginId });
@@ -328,6 +332,21 @@ export const connectionSources: Pick<
         throw new Refusal(
           compatible ? "Enter the server address and a model." : "Paste an API key.",
         );
+      if (
+        compatible &&
+        !compatibleConnectionReady({
+          apiKey,
+          baseUrl,
+          modelId,
+          headerRows: null,
+          credential,
+          keyRequired: !!matchCompatibleEndpointPreset(
+            compatibleEndpointPresets(read.catalog),
+            baseUrl,
+          ),
+        })
+      )
+        throw new Refusal("Paste an API key.");
       try {
         saved = (await rpc(store, "models/connect", connect.input, { timeout: CONNECT_TIMEOUT_MS }))
           .id;
@@ -335,7 +354,7 @@ export const connectionSources: Pick<
         connectFailure(error, apiKey);
       }
     });
-    return { ...result, credentialId: saved };
+    return { ...result, credentialId: saved, ended: false };
   },
 
   beginModelSignIn: async ([key, credentialId], store) => {
@@ -370,30 +389,43 @@ export const connectionSources: Pick<
   },
 
   // Sends the pasted code, if any, waits for the provider to finish, and saves the connection.
+  // `ended` is a sign-in the server has stopped, so its code can no longer be sent.
   finishModelSignIn: async ([loginId, code, expires], store) => {
     let saved = "";
+    let ended = false;
     let submitted = code === "";
+    const attempt = new AbortController();
+    signIns.set(loginId, attempt);
     const result = await reply(async () => {
       try {
         if (code) await rpc(store, "models/submitOAuthCode", { loginId, code });
         submitted = true;
         await waitForModelOAuthCompletion(() => rpc(store, "models/completeOAuth", { loginId }), {
           expiresInSeconds: expires,
+          signal: attempt.signal,
         });
+        if (attempt.signal.aborted) return;
         saved = await finishSignIn(store, loginId);
       } catch (error) {
         rethrowBake(error);
+        if (attempt.signal.aborted) return;
         // A refused code can be pasted again; any later failure ends the sign-in.
-        if (submitted) await cancelSignIn(store, loginId, "interrupted");
+        if (submitted) {
+          ended = true;
+          await cancelSignIn(store, loginId, "interrupted");
+        }
         if (error instanceof ApiError || error instanceof Refusal) throw error;
         throw new Refusal(error instanceof Error ? error.message : "Could not finish sign-in");
+      } finally {
+        if (signIns.get(loginId) === attempt) signIns.delete(loginId);
       }
     });
-    return { ...result, credentialId: saved };
+    return { ...result, credentialId: saved, ended };
   },
 
   cancelModelSignIn: ([loginId], store) =>
     reply(async () => {
+      signIns.get(loginId)?.abort();
       await cancelSignIn(store, loginId, "cancelled");
     }),
 };

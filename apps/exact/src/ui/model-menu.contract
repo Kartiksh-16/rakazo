@@ -10,6 +10,8 @@ component ModelMenu
     menuId: string
     models: bool
     thinking: bool
+    // Where "Connect a model" opens settings: the Mac's Settings window, or this one.
+    settingsTarget: string
     enabled: bool
     pickModel: action
     pickThinking: action
@@ -31,7 +33,7 @@ component ModelMenu
               popovertarget=menuId popovertargetaction="hide" testId=`model-${choice.key}`
               text choice.title
       if models and model.nothingConnected
-        link href="/settings/models" role="menuitem" testId=`${menuId}-connect`
+        link href="/settings/models" target=settingsTarget role="menuitem" testId=`${menuId}-connect`
           text "Connect a model"
       if thinking and model.levels.length > 0
         column role="group" aria-labelledby=`${menuId}-thinking`

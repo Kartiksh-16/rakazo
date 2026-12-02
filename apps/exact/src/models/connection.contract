@@ -80,7 +80,7 @@ component ConnectionBody
   derive signInError = match started { case some(r) => r.error, case none => "" } + (match finished { case some(r) => r.error, case none => "" })
   derive routingReady = form.routing.filter(f => routingValue(f.key, accountShown, gatewayShown, projectShown, regionShown).trim() == "").length == 0
   derive gatewayOnly = form.credentialId != "" and (form.routing.length > 0 or form.retention) and apiKey.trim() == ""
-  derive canSave = not busy and (form.compatible ? (baseUrl.trim() != "" and modelId.trim() != "" and (not form.preset or apiKey.trim() != "" or form.hasKey)) : (routingReady and (gatewayOnly or apiKey.trim().length >= 8)))
+  derive canSave = not busy and (form.compatible ? (baseUrl.trim() != "" and modelId.trim() != "" and (not form.preset or apiKey.trim() != "" or (form.hasKey and baseUrl.trim() == form.baseUrl))) : (routingReady and (gatewayOnly or apiKey.trim().length >= 8)))
   derive saveLabel = pending(connected) ? "Saving…" : form.compatible or gatewayOnly ? "Save" : form.credentialId != "" ? "Replace API key" : "Connect API key"
   derive accountShown = routingEdited.includes("|accountId|") ? accountId : form.accountId
   derive gatewayShown = routingEdited.includes("|gatewayId|") ? gatewayId : form.gatewayId
@@ -173,7 +173,7 @@ component ConnectionBody
           done()
         else
           notice = "Subscription connected."
-      else if start.mode == "device-code"
+      else if start.mode == "device-code" or (match finished { case some(r) => r.ended, case none => false })
         loginId = ""
   action stopSignIn
     if loginId != ""

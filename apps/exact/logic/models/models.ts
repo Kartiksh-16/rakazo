@@ -232,6 +232,7 @@ async function readMedia(store: Store) {
   } catch (error) {
     rethrowBake(error);
     // Without it only the image and video rows are missing.
+    console.warn("Could not read the media models.", error);
     return null;
   }
 }
@@ -405,6 +406,7 @@ export const modelsSources: Pick<
         });
       } catch (error) {
         rethrowBake(error);
+        console.warn("Could not read what disconnecting takes with it.", error);
       }
       question = {
         id,

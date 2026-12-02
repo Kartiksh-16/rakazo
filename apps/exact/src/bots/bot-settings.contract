@@ -205,13 +205,13 @@ component BotSettings
           SettingsSection(title="")
             if model.groups.length > 0
               SettingsRow(label="Model", first=true)
-                ModelMenu(model=model, menuId="bot-model-menu", models=true, thinking=false, enabled=(not modelBusy),
+                ModelMenu(model=model, menuId="bot-model-menu", models=true, thinking=false, settingsTarget=(page.platform == "macos" ? "settings" : "_self"), enabled=(not modelBusy),
                   pickModel=pickModel, pickThinking=pickThinking, testId="bot-model")
                   text model.name line-clamp=1 min-width=0 testId="bot-model-name"
                   image "symbol:chooser" font="-exact-caption1" aria-hidden="true"
               if model.levels.length > 0
                 SettingsRow(label="Thinking", first=false)
-                  ModelMenu(model=model, menuId="bot-thinking-menu", models=false, thinking=true, enabled=(not modelBusy),
+                  ModelMenu(model=model, menuId="bot-thinking-menu", models=false, thinking=true, settingsTarget=(page.platform == "macos" ? "settings" : "_self"), enabled=(not modelBusy),
                     pickModel=pickModel, pickThinking=pickThinking, testId="bot-thinking")
                     text model.thinkingTitle line-clamp=1 min-width=0 testId="bot-thinking-name"
                     image "symbol:chooser" font="-exact-caption1" aria-hidden="true"

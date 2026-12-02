@@ -2452,6 +2452,39 @@ test "a subscription signs in with the code its page shows" on web, macos
   expect tree has "models-pane"
   expect text "connection-k2-title" == "Orbit"
 
+test "a sign-in that fails after its code is accepted starts over" on web, macos
+  answer fetch "https://rakazo.test/rpc/models/list" with 200 {"json": [{"provider": "acme", "providerName": "Acme", "id": "acme-swift", "label": "Swift"}, {"provider": "orbit", "providerName": "Orbit", "id": "orbit-one", "label": "One", "auth": "oauth", "signIn": "auth-url", "oauthLabel": "Sign in with Orbit"}]}
+  answer fetch "https://rakazo.test/rpc/models/forRole" with 200 {"json": [{"provider": "acme", "providerName": "Acme", "id": "acme-swift", "label": "Swift"}]}
+  answer fetch "https://rakazo.test/rpc/models/credentials" with 200 {"json": [{"id": "k1", "provider": "acme", "label": "Acme", "modelId": "acme-swift", "hasKey": true}]}
+  answer fetch "https://rakazo.test/rpc/models/role" with 200 {"json": {"primary": {"provider": "acme", "modelId": "acme-swift", "credentialId": "k1"}, "backups": []}}
+  answer fetch "https://rakazo.test/rpc/models/media" with 200 {"json": {"image": {"options": [], "selected": null}, "video": {"options": [], "selected": null}}}
+  answer fetch "https://rakazo.test/rpc/models/beginOAuth" with 200 {"json": {"mode": "auth-url", "loginId": "l1", "provider": "orbit", "verificationUri": "https://orbit.test/authorize", "expiresInSeconds": 600}}
+  type "server" "rakazo.test"
+  type "email" "ada@rakazo.test"
+  type "password" "correct-password"
+  tap "sign-in-submit"
+  clock data
+  type "home" "/settings/models/add/orbit"
+  clock data
+  clock settle
+  expect tree missing "connection-key"
+  expect text "sign-in" == "Sign in with Orbit"
+  tap "sign-in"
+  clock data
+  tap "@browser" opened
+  clock data
+  expect tree has "sign-in-code"
+  answer fetch "https://rakazo.test/rpc/models/submitOAuthCode" with 200 {"json": {"ok": true}}
+  answer fetch "https://rakazo.test/rpc/models/completeOAuth" with 200 {"json": {"status": "error", "error": "Orbit refused the sign-in."}}
+  answer fetch "https://rakazo.test/rpc/models/cancelOAuth" with 200 {"json": {"ok": true}}
+  type "sign-in-code" "code-123"
+  tap "sign-in-submit"
+  clock data
+  clock settle
+  expect tree missing "sign-in-code"
+  expect text "sign-in-error" == "Orbit refused the sign-in."
+  expect tree has "sign-in"
+
 test "a compatible server's models are found from its address" on web, macos
   answer fetch "https://rakazo.test/rpc/models/list" with 200 {"json": [{"provider": "openai-compatible", "providerName": "Custom server", "id": "custom", "label": "Custom", "placeholder": true}]}
   answer fetch "https://rakazo.test/rpc/models/credentials" with 200 {"json": []}
