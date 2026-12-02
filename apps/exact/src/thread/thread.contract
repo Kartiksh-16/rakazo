@@ -684,7 +684,7 @@ component ComposerModel
       send modelSaved = saveBotThinking(botId, level, model.defaultThinking)
   view
     column padding="6px 0" min-width=0 flex-shrink=1
-      if model.groups.length > 0
+      if model.groups.length > 0 or model.nothingConnected
         ModelMenu(model=model, menuId="composer-model-menu", models=true, thinking=true, enabled=(not busy),
           pickModel=pickModel, pickThinking=pickThinking, testId="composer-model")
           row align-items="center" gap=4 height=30 padding="0 8px" min-width=0 font="-exact-footnote"

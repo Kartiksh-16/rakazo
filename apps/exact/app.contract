@@ -23,6 +23,9 @@ routes nav
     settings "/settings"
     apps "/apps"
     settingsPane "/settings/:pane"
+    modelConnection "/settings/models/connection/:id"
+    modelConnect "/settings/models/add/:key"
+    modelOptions "/settings/models/model/:id/:model"
     botSettings "/bot/:id"
     groupSettings "/group/:id"
     botRoutines "/bot/:id/routines"
@@ -309,11 +312,15 @@ component App
     if time.epochAtZero + performanceNow() >= inbox.nextWake
       refresh inbox
   // A window swaps the settings section shown; a phone pushes it over the list of sections.
-  derive inSettings = top(nav).name == "settings" or top(nav).name == "settingsPane"
+  derive inSettings = top(nav).name == "settings" or top(nav).name == "settingsPane" or top(nav).name == "modelConnection" or top(nav).name == "modelConnect" or top(nav).name == "modelOptions"
   action follow(url: string)
     nav = (top(nav).name == "chat" and url.startsWith("/chat/")) or (settingsWide and inSettings and url.startsWith("/settings")) ? replace(nav, url) : go(nav, url)
   action goBack
     nav = back(nav)
+  // Moves when a Models screen changed a connection or a model, so the lists read again.
+  state modelsChanged = 0
+  action modelsDidChange
+    modelsChanged = modelsChanged + 1
   state newBotOpenings = 0
   action openNew
     newBotOpenings = newBotOpenings + 1
@@ -460,11 +467,28 @@ component App
           NewGroup(entry=e, busy=pending(groupCreated), error=groupCreateError, sized=(not nativeBar),
             opening=newGroupOpenings, create=createGroup, back=goBack)
         if e.name == "settings" and session.signedIn
-          SettingsScreen(entry=e, pane="", wide=settingsWide, windowed=settingsWindow, session=session,
+          SettingsScreen(entry=e, pane="", sub="", subId="", subKey="", modelsRevision=modelsChanged,
+            modelsChanged=modelsDidChange, go=follow, wide=settingsWide, windowed=settingsWindow, session=session,
             spaceId=inbox.spaceId, scheme=scheme, chooseScheme=chooseScheme, done=goBack, signOut=signOut)
         if e.name == "settingsPane" and session.signedIn
-          SettingsScreen(entry=e, pane=e.params.pane, wide=settingsWide, windowed=settingsWindow, session=session,
+          SettingsScreen(entry=e, pane=e.params.pane, sub="", subId="", subKey="", modelsRevision=modelsChanged,
+            modelsChanged=modelsDidChange, go=follow, wide=settingsWide, windowed=settingsWindow, session=session,
             spaceId=inbox.spaceId, scheme=scheme, chooseScheme=chooseScheme, done=goBack, signOut=signOut)
+        if e.name == "modelConnection" and session.signedIn
+          SettingsScreen(entry=e, pane="models", sub="connection", subId=e.params.id, subKey="",
+            modelsRevision=modelsChanged, modelsChanged=modelsDidChange, go=follow, wide=settingsWide,
+            windowed=settingsWindow, session=session, spaceId=inbox.spaceId, scheme=scheme, chooseScheme=chooseScheme,
+            done=goBack, signOut=signOut)
+        if e.name == "modelConnect" and session.signedIn
+          SettingsScreen(entry=e, pane="models", sub="add", subId=e.params.key, subKey="",
+            modelsRevision=modelsChanged, modelsChanged=modelsDidChange, go=follow, wide=settingsWide,
+            windowed=settingsWindow, session=session, spaceId=inbox.spaceId, scheme=scheme, chooseScheme=chooseScheme,
+            done=goBack, signOut=signOut)
+        if e.name == "modelOptions" and session.signedIn
+          SettingsScreen(entry=e, pane="models", sub="model", subId=e.params.id, subKey=e.params.model,
+            modelsRevision=modelsChanged, modelsChanged=modelsDidChange, go=follow, wide=settingsWide,
+            windowed=settingsWindow, session=session, spaceId=inbox.spaceId, scheme=scheme, chooseScheme=chooseScheme,
+            done=goBack, signOut=signOut)
         if e.name == "botSettings" and session.signedIn
           BotSettings(entry=e, botId=e.params.id, time=time, revision=botsChanged, done=goBack, changed=botDidChange,
             removed=chatRemoved)
