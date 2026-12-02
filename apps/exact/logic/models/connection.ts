@@ -158,7 +158,8 @@ async function cancelSignIn(store: Store, loginId: string, reason: "cancelled" |
     await rpc(store, "models/cancelOAuth", { loginId, reason });
   } catch (error) {
     rethrowBake(error);
-    // A sign-in the server already ended has nothing left to stop.
+    // A sign-in the server already ended has nothing left to stop; anything else is left to expire.
+    console.warn("Could not stop the model sign-in.", error);
   }
 }
 

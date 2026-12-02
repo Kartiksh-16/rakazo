@@ -12,8 +12,8 @@ shape RoleRow
   connectionId: string
   modelRef: string
 
-// One purpose's list: the first row runs, the rest take over in order. `empty` names what runs
-// while no first model is chosen. `options` replace a row, `fallbacks` are the ones not listed yet.
+// One purpose's list: the first row runs, the rest take over in order. `primaryKey` is the model
+// chosen to run first, "" while none is and `empty` names what runs instead, before the fallbacks. `options` replace a row, `fallbacks` are the ones not listed yet.
 // `levels` are the thinking levels of the main model ("" first for the default), `thinking` the one saved.
 // `connectable` are the providers with no connection yet, offered after the models.
 shape RoleList
@@ -21,6 +21,7 @@ shape RoleList
   title: string
   empty: string
   emptyDetail: string
+  primaryKey: string
   rows: RoleRow[]
   options: Choice[]
   fallbacks: Choice[]

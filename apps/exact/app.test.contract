@@ -2357,6 +2357,23 @@ test "Models list each purpose's models and connections, and a pick saves at onc
   clock data
   expect text "role-error" == "Choose a model this connection runs"
 
+test "fallbacks with no first model chosen stay below the model that runs instead" on web, macos
+  answer fetch "https://rakazo.test/rpc/models/list" with 200 {"json": [{"provider": "acme", "providerName": "Acme", "id": "acme-swift", "label": "Swift"}, {"provider": "acme", "providerName": "Acme", "id": "acme-deep", "label": "Deep", "thinkingLevels": ["low", "medium", "high"]}]}
+  answer fetch "https://rakazo.test/rpc/models/forRole" with 200 {"json": [{"provider": "acme", "providerName": "Acme", "id": "acme-swift", "label": "Swift"}, {"provider": "acme", "providerName": "Acme", "id": "acme-deep", "label": "Deep", "thinkingLevels": ["low", "medium", "high"]}]}
+  answer fetch "https://rakazo.test/rpc/models/credentials" with 200 {"json": [{"id": "k1", "provider": "acme", "label": "Acme", "modelId": "acme-swift", "hasKey": true}]}
+  answer fetch "https://rakazo.test/rpc/models/role" with 200 {"json": {"primary": null, "backups": [{"provider": "acme", "modelId": "acme-deep", "credentialId": "k1"}]}}
+  answer fetch "https://rakazo.test/rpc/models/media" with 200 {"json": {"image": {"options": [{"credentialId": "k1", "modelId": "acme-paint", "label": "Paint", "provider": "acme", "connectionLabel": "Acme"}], "selected": {"credentialId": "k1", "modelId": "acme-paint"}}, "video": {"options": [], "selected": null}}}
+  type "server" "rakazo.test"
+  type "email" "ada@rakazo.test"
+  type "password" "correct-password"
+  tap "sign-in-submit"
+  clock data
+  type "home" "/settings/models"
+  clock data
+  expect tree has "role-main-empty"
+  expect text "role-main-0-title" == "Deep"
+  expect tree missing "role-main-pick"
+
 test "an account with no model is offered the providers, and an API key connects one" on web, macos
   answer fetch "https://rakazo.test/rpc/me" with 200 {"json": {"userId": "u1", "name": "Ada", "email": "ada@rakazo.test", "spaceId": "s1", "needsModel": true}}
   answer fetch "https://rakazo.test/rpc/models/list" with 200 {"json": [{"provider": "acme", "providerName": "Acme", "id": "acme-swift", "label": "Swift", "recommended": true}, {"provider": "acme", "providerName": "Acme", "id": "acme-deep", "label": "Deep"}]}

@@ -63,11 +63,11 @@ component ConnectionBody
   state loginId = ""
   state code = ""
   state probeAsked = ""
-  mutation connected as shape Connected then afterConnect
+  mutation connected as shape Connected refreshes form then afterConnect
   mutation probed as shape Probe then afterProbe
   mutation started as shape SignInStart then afterStart
   mutation browser as shape BrowserResult
-  mutation finished as shape Connected then afterFinish
+  mutation finished as shape Connected refreshes form then afterFinish
   mutation cancelled as shape Reply
   derive baseUrl = baseUrlEdited ? baseUrlDraft : form.baseUrl
   derive modelId = modelEdited ? modelDraft : form.modelId

@@ -145,10 +145,10 @@ component RoleSection
     busy: bool
     change: action
     go: action
-  derive firstKey = match first(list.rows) { case some(r) => r.key, case none => "" }
+  derive checkedKey = list.primaryKey == "" ? "default" : list.primaryKey
   view
     SettingsSection(title=list.title)
-      if list.rows.length == 0
+      if list.primaryKey == ""
         button popovertarget=`pick-${list.role}` disabled=busy appearance="none" display="flex" align-items="center"
           gap=12 min-height="row.default" padding="8px 16px" box-sizing="border-box" background-color="transparent"
           color="foreground" testId=`role-${list.role}-empty`
@@ -159,13 +159,13 @@ component RoleSection
           image "symbol:chooser" color="faint-foreground" font="-exact-caption1" aria-hidden="true"
       for row, i in list.rows key=row.key
         column
-          if i > 0
+          if i > 0 or list.primaryKey == ""
             box height=1 background-color="border"
           row min-height="row.default" padding="8px 8px 8px 16px" gap=12 align-items="center" box-sizing="border-box"
             testId=`role-${list.role}-${i}`
             if list.rows.length > 1
               text `${i + 1}` color="muted-foreground" font-variant-numeric="tabular-nums" aria-hidden="true"
-            if i == 0
+            if i == 0 and list.primaryKey != ""
               button popovertarget=`pick-${list.role}` disabled=busy appearance="none" flex=1 min-width=0
                 display="flex" align-items="center" gap=8 background-color="transparent" color="foreground"
                 aria-label=`${list.title}, ${row.model}` testId=`role-${list.role}-pick`
@@ -217,7 +217,7 @@ component RoleSection
             text "Add fallback" flex=1 text-align="start"
     column id=`pick-${list.role}` popover="auto" role="menu" aria-label=list.title
       for choice, i in list.options key=choice.key
-        button role="menuitemradio" aria-checked=(choice.key == firstKey) press=change(list.role, "primary", 0, choice.key)
+        button role="menuitemradio" aria-checked=(choice.key == checkedKey) press=change(list.role, "primary", 0, choice.key)
           popovertarget=`pick-${list.role}` popovertargetaction="hide" testId=`pick-${list.role}-${i}`
           text choice.title
       if list.connectable.length > 0

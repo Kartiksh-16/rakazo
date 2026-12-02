@@ -155,6 +155,7 @@ function roleList(
     title: spec.title,
     empty: deploymentName || fallbackLabel,
     emptyDetail: deployment ? included || names(deployment).providerName : "",
+    primaryKey: primary ? modelRoleChoiceKey(primary) : "",
     rows: rows.map((row, index) => {
       const connection = connectionFor(row);
       const level = index === 0 && primary && thinking && levels.length ? thinking : "";
