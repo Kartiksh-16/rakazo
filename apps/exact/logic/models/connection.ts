@@ -53,6 +53,7 @@ const NO_FORM: Form = {
   signInMissing: false,
   serverNote: "",
   routing: [],
+  legacyRoute: false,
   accountId: "",
   gatewayId: "",
   projectId: "",
@@ -224,6 +225,12 @@ export const connectionSources: Pick<
           ? `Uses this server's own ${me.hostCredentialSource ?? ""} credentials to access ${providerName}.`
           : "",
       routing: compatible ? [] : routingFields(selected, fields, credential),
+      legacyRoute:
+        !compatible &&
+        Boolean(selected?.routingFields?.includes("projectId")) &&
+        Boolean(credential) &&
+        !credential?.projectId &&
+        !credential?.region,
       accountId: fields.accountId,
       gatewayId: fields.gatewayId,
       projectId: fields.projectId ?? "",

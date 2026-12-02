@@ -80,7 +80,8 @@ component ConnectionBody
   derive busy = pending(connected) or pending(started) or (pending(finished) and code != "")
   derive connectError = match connected { case some(r) => r.error, case none => "" }
   derive signInError = match started { case some(r) => r.error, case none => "" } + (match finished { case some(r) => r.error, case none => "" })
-  derive routingReady = form.routing.filter(f => routingValue(f.key, accountShown, gatewayShown, projectShown, regionShown).trim() == "").length == 0
+  derive keepsRoute = form.legacyRoute and projectShown.trim() == "" and (regionShown.trim() == "" or regionShown.trim() == "global")
+  derive routingReady = form.routing.filter(f => (not keepsRoute or (f.key != "projectId" and f.key != "region")) and routingValue(f.key, accountShown, gatewayShown, projectShown, regionShown).trim() == "").length == 0
   derive gatewayOnly = form.credentialId != "" and (form.routing.length > 0 or form.retention) and apiKey.trim() == ""
   derive canSave = not busy and (form.compatible ? (baseUrl.trim() != "" and modelId.trim() != "" and (not form.preset or apiKey.trim() != "" or (form.hasKey and baseUrl.trim() == form.baseUrl))) : (routingReady and (gatewayOnly or apiKey.trim().length >= 8)))
   derive saveLabel = pending(connected) ? "Saving…" : form.compatible or gatewayOnly ? "Save" : form.credentialId != "" ? "Replace API key" : "Connect API key"

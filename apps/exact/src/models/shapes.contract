@@ -91,6 +91,8 @@ shape ConnectionForm
   signInMissing: bool
   serverNote: string
   routing: RoutingField[]
+  // A saved connection with no project, which keeps its route until one is given.
+  legacyRoute: bool
   accountId: string
   gatewayId: string
   projectId: string
