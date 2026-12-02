@@ -607,7 +607,7 @@ export const areas = [
         ],
         exact: ["pane:models", "route:modelConnection", "route:modelConnect", "route:modelOptions"],
         status: "partial",
-        gap: "An OpenAI-compatible server runs one model, with no protocol choice or custom headers. A role's picker does not connect a provider, a fallback is moved or removed rather than replaced, and there is no switch for the bots' model or organization models.",
+        gap: "An OpenAI-compatible server runs one model, with no protocol choice or custom headers. A fallback is moved or removed rather than replaced, and there is no switch for the bots' model or organization models.",
       },
       {
         id: "memory",
