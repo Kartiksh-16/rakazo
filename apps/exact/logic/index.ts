@@ -13,7 +13,9 @@ import { panelSources } from "./panel/panel.ts";
 import { routineInboundSources } from "./routines/routine-inbound.ts";
 import { routineRunSources } from "./routines/routine-runs.ts";
 import { routineSources } from "./routines/routines.ts";
+import { accountSources } from "./settings/account.ts";
 import { approvalSources } from "./settings/approvals.ts";
+import { generalSources } from "./settings/general.ts";
 import { settingsSources } from "./settings/settings.ts";
 import { draftSources } from "./thread/drafts.ts";
 import { mentionSources } from "./thread/mentions.ts";
@@ -60,6 +62,8 @@ const sources: Sources = {
   ...appsSources,
   ...settingsSources,
   ...approvalSources,
+  ...accountSources,
+  ...generalSources,
   ...botSettingsSources,
   ...botModelSources,
 };

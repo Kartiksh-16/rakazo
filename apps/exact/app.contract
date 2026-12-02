@@ -122,6 +122,8 @@ component App
     send signedOut = signOut()
   action afterSignOut
     sessionEpoch = sessionEpoch + 1
+  action profileChanged
+    sessionEpoch = sessionEpoch + 1
   // The server's word on a kept session, asked once it has opened: a revoked one signs out.
   mutation checked as shape SessionCheck then afterCheck
   task checkSession when session.signedIn and not pending(session) key=session.signedIn
@@ -461,10 +463,12 @@ component App
             opening=newGroupOpenings, create=createGroup, back=goBack)
         if e.name == "settings" and session.signedIn
           SettingsScreen(entry=e, pane="", wide=settingsWide, windowed=settingsWindow, session=session,
-            spaceId=inbox.spaceId, scheme=scheme, chooseScheme=chooseScheme, done=goBack, signOut=signOut)
+            spaceId=inbox.spaceId, scheme=scheme, chooseScheme=chooseScheme, done=goBack, signOut=signOut,
+            profileChanged=profileChanged, deleted=afterSignOut)
         if e.name == "settingsPane" and session.signedIn
           SettingsScreen(entry=e, pane=e.params.pane, wide=settingsWide, windowed=settingsWindow, session=session,
-            spaceId=inbox.spaceId, scheme=scheme, chooseScheme=chooseScheme, done=goBack, signOut=signOut)
+            spaceId=inbox.spaceId, scheme=scheme, chooseScheme=chooseScheme, done=goBack, signOut=signOut,
+            profileChanged=profileChanged, deleted=afterSignOut)
         if e.name == "botSettings" and session.signedIn
           BotSettings(entry=e, botId=e.params.id, time=time, revision=botsChanged, done=goBack, changed=botDidChange,
             removed=chatRemoved)
