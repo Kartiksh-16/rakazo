@@ -94,6 +94,9 @@ component ConnectionBody
     apiKey = v
     notice = ""
   action editBaseUrl(v: string)
+    // A typed key belongs to the server it was entered for.
+    if baseUrl.trim() != "" and v.trim() != baseUrl.trim()
+      apiKey = ""
     baseUrlDraft = v
     baseUrlEdited = true
     notice = ""
