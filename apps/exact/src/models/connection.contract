@@ -77,7 +77,7 @@ component ConnectionBody
   derive found = probe.asked == probeKey ? probe.models : []
   derive start = match started { case some(r) => r, case none => SignInStart(error="", loginId="", mode="", url="", userCode="", expires=0) }
   derive signingIn = loginId != "" and start.loginId == loginId
-  derive busy = pending(connected) or pending(started) or (pending(finished) and code != "")
+  derive busy = pending(connected) or pending(started) or pending(finished)
   derive connectError = match connected { case some(r) => r.error, case none => "" }
   derive signInError = match started { case some(r) => r.error, case none => "" } + (match finished { case some(r) => r.error, case none => "" })
   derive keepsRoute = form.legacyRoute and projectShown.trim() == "" and (regionShown.trim() == "" or regionShown.trim() == "global")
