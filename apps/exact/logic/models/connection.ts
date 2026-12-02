@@ -7,6 +7,7 @@ import {
 import {
   compatibleEndpointPresets,
   matchCompatibleEndpointPreset,
+  savedCompatibleEndpointMatches,
 } from "@rakazo/contracts/openai-compatible-ui";
 import {
   modelConnectionFormSecrets,
@@ -307,9 +308,16 @@ export const connectionSources: Pick<
       const compatible = provider === OPENAI_COMPATIBLE_PROVIDER_ID;
       const { fields, selected } = formState(read, compatible ? "" : modelId);
       if (!selected) throw new Refusal("This provider is no longer offered.");
+      const preset = compatible
+        ? matchCompatibleEndpointPreset(compatibleEndpointPresets(read.catalog), baseUrl)
+        : undefined;
+      // With no protocol choice here, a server address other than the saved one takes its
+      // hosted service's protocol.
+      const moved = !savedCompatibleEndpointMatches(baseUrl, credential?.baseUrl ?? "");
       const connect = modelConnectRequest({
         form: {
           ...fields,
+          ...(preset?.apiProtocol && moved ? { apiProtocol: preset.apiProtocol } : {}),
           apiKey,
           modelId,
           baseUrl,
